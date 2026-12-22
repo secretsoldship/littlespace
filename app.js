@@ -77,11 +77,17 @@
       if (post.file_url && post.file_type === "audio") attachment = `<audio class="post-media" controls preload="none" src="${escapeHtml(post.file_url)}"></audio>`;
       const urls = (post.body || "").match(/https?:\/\/[^\s]+/g) || [];
       const linkCard = urls.length ? `<a class="post-link-card" href="${escapeHtml(urls[0])}" target="_blank" rel="noopener noreferrer">↗ &nbsp;${escapeHtml(urls[0])}</a>` : "";
+      const mine = post.user_id === currentUser.id;
+      const author = mine ? "You" : "Your person";
+      const avatar = mine ? "Y" : "·";
       return `<article class="post" data-id="${post.id}">
-        <div class="post-meta"><div class="post-author"><span class="post-avatar">✳</span><span>someone</span></div><time class="post-time">${timeAgo(post.created_at)}</time></div>
-        ${post.body ? `<div class="post-text">${linkify(post.body)}</div>` : ""}
-        ${attachment}${linkCard}
-        <div class="post-footer"><button class="delete-button" data-delete="${post.id}" type="button">Delete</button></div>
+        <div class="post-avatar">${avatar}</div>
+        <div class="post-main">
+          <div class="post-meta"><span class="post-author">${author}</span><span class="post-handle">@${mine ? "you" : "yourperson"}</span><time class="post-time" title="${new Date(post.created_at).toLocaleString()}">${timeAgo(post.created_at)}</time></div>
+          ${post.body ? `<div class="post-text">${linkify(post.body)}</div>` : ""}
+          ${attachment}${linkCard}
+          <div class="post-footer"><button class="delete-button" data-delete="${post.id}" type="button">Delete</button></div>
+        </div>
       </article>`;
     }).join("");
     document.querySelectorAll("[data-delete]").forEach(button => button.addEventListener("click", () => deletePost(button.dataset.delete)));
