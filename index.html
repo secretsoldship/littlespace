@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f7f5">
+  <title>small things</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <section id="loginView" class="login-view">
+      <div class="login-card">
+        <div class="wordmark">little<span>space</span></div>
+        <p class="muted">A quiet place to leave things for each other.</p>
+        <form id="loginForm">
+          <label for="email">Email</label>
+          <input id="email" type="email" autocomplete="username" placeholder="you@example.com" required>
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+          <button class="primary" type="submit">Enter</button>
+          <p id="loginError" class="error" aria-live="polite"></p>
+        </form>
+        <p class="tiny muted">Sign in once on each device. Your session stays active.</p>
+      </div>
+    </section>
+
+    <section id="appView" class="app-view hidden">
+      <header class="topbar">
+        <a class="wordmark" href="#" aria-label="Little Space home">little<span>space</span></a>
+        <div class="top-actions">
+          <span id="connectionStatus" class="status"><i></i> connected</span>
+          <button id="logoutBtn" class="quiet-button" type="button">Log out</button>
+        </div>
+      </header>
+
+      <section class="composer panel">
+        <div class="composer-heading">
+          <div class="avatar">✳</div>
+          <div>
+            <div class="composer-title">Leave something here.</div>
+            <div class="muted tiny">A thought, a link, a photo, a song — anything.</div>
+          </div>
+        </div>
+        <form id="postForm">
+          <textarea id="postText" rows="3" maxlength="5000" placeholder="What's on your mind? Paste a URL, write a note…"></textarea>
+          <div id="filePreview" class="file-preview hidden"></div>
+          <div class="composer-bottom">
+            <div class="attach-actions">
+              <label class="attach-button" for="imageInput" title="Add an image">＋ <span>Photo</span></label>
+              <input id="imageInput" type="file" accept="image/*" hidden>
+              <label class="attach-button" for="audioInput" title="Add audio">♫ <span>Audio</span></label>
+              <input id="audioInput" type="file" accept="audio/*" hidden>
+              <span id="fileName" class="tiny muted"></span>
+            </div>
+            <button id="postButton" class="primary post-button" type="submit">Post <span>↗</span></button>
+          </div>
+          <p id="postError" class="error" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <div class="feed-heading">
+        <span>THE FEED</span>
+        <span id="postCount" class="muted tiny"></span>
+      </div>
+      <section id="feed" class="feed" aria-live="polite">
+        <div class="empty-state">Loading your little space…</div>
+      </section>
+      <footer class="footer muted">Just the two of you. Nothing public.</footer>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
