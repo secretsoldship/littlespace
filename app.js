@@ -232,6 +232,7 @@
 
   function userAvatar(user) { return user?.user_metadata?.avatar_url || ''; }
 
+
   function updateProfileUI() {
     if (!currentUser) return;
     $('displayName').value = userName(currentUser);
@@ -420,7 +421,7 @@
         <div class="post-actions post-actions-top">
           ${attentionControl}
           <button class="post-icon-button bookmark-toggle${bookmarkActive ? ' is-selected' : ''}" data-bookmark="${escapeHtml(post.id)}" type="button" aria-label="${bookmarkActive ? 'Remove bookmark' : 'Save post'}" aria-pressed="${bookmarkActive}">${iconMarkup('bookmark')}</button>
-          ${mine ? `<button class="delete-button" data-delete="${escapeHtml(post.id)}" data-confirm="false" type="button" aria-label="Delete your post">Delete</button>` : ''}
+          ${mine ? `<button class="edit-button" data-edit="${escapeHtml(post.id)}" type="button" aria-label="Edit your post">Edit</button><button class="delete-button" data-delete="${escapeHtml(post.id)}" data-confirm="false" type="button" aria-label="Delete your post">Delete</button>` : ''}
         </div>
       </div>
       ${body}${richLinkMarkup(post.body || '')}${fileAttachment(post)}
@@ -441,6 +442,7 @@
 
 
   function attachFeedHandlers() {
+    $('feed').querySelectorAll('[data-edit]').forEach(button => button.addEventListener('click', () => openPostEditor(button)));
     $('feed').querySelectorAll('[data-delete]').forEach(button => button.addEventListener('click', async () => {
       if (button.dataset.confirm === 'true') {
         button.disabled = true;
@@ -459,6 +461,91 @@
     }));
     $('feed').querySelectorAll('[data-bookmark]').forEach(button => button.addEventListener('click', () => toggleBookmark(button.dataset.bookmark)));
     $('feed').querySelectorAll('[data-attention]').forEach(button => button.addEventListener('click', () => toggleAttention(button.dataset.attention)));
+  }
+
+
+  function openPostEditor(button) {
+    const postId = String(button.dataset.edit);
+    const post = latestPosts.find(item => String(item.id) === postId && item.user_id === currentUser.id);
+    const article = button.closest('.post');
+    const topline = article?.querySelector('.post-topline');
+    if (!post || !article || !topline || article.querySelector('.post-edit-form')) return;
+
+    const existingContent = [...article.children].filter(node => node !== topline);
+    existingContent.forEach(node => { node.hidden = true; });
+
+    const editor = document.createElement('div');
+    editor.className = 'post-edit-form';
+
+    const textarea = document.createElement('textarea');
+    textarea.className = 'post-edit-input';
+    textarea.rows = 4;
+    textarea.maxLength = 5000;
+    textarea.value = post.body || '';
+    textarea.setAttribute('aria-label', 'Edit post text');
+
+    const error = document.createElement('p');
+    error.className = 'post-edit-error';
+    error.setAttribute('role', 'alert');
+    error.hidden = true;
+
+    const actions = document.createElement('div');
+    actions.className = 'post-edit-actions';
+
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'menu-button post-edit-cancel';
+    cancel.textContent = 'Cancel';
+
+    const save = document.createElement('button');
+    save.type = 'button';
+    save.className = 'solid-button post-edit-save';
+    save.textContent = 'Save';
+
+    actions.append(cancel, save);
+    editor.append(textarea, error, actions);
+    topline.insertAdjacentElement('afterend', editor);
+
+    const closeEditor = () => {
+      editor.remove();
+      existingContent.forEach(node => { node.hidden = false; });
+    };
+
+    cancel.addEventListener('click', closeEditor);
+    save.addEventListener('click', async () => {
+      const nextBody = textarea.value.trim();
+      if (!nextBody && !post.file_url) {
+        error.textContent = 'A post needs text or an attachment.';
+        error.hidden = false;
+        textarea.focus();
+        return;
+      }
+
+      save.disabled = true;
+      cancel.disabled = true;
+      save.textContent = 'Saving…';
+      error.hidden = true;
+
+      const { error: updateError } = await supabaseClient
+        .from('posts')
+        .update({ body: nextBody })
+        .eq('id', postId)
+        .eq('user_id', currentUser.id);
+
+      if (updateError) {
+        error.textContent = updateError.message || 'The post could not be updated.';
+        error.hidden = false;
+        save.disabled = false;
+        cancel.disabled = false;
+        save.textContent = 'Save';
+        return;
+      }
+
+      await loadPosts(false);
+    });
+
+    textarea.focus();
+    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
   }
 
   async function toggleBookmark(postId) {
@@ -763,7 +850,7 @@
   async function hydrateGenericCard(element) {
     const url = element.dataset.richUrl;
     const data = await genericLinkMetadata(url);
-    element.innerHTML = `${data.image ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"><img class="generic-image" crossorigin="anonymous" src="${escapeHtml(data.image)}" alt="" loading="lazy"></a>` : ''}
+    element.innerHTML = `${data.image ? `<a class="generic-thumbnail-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer"><img class="generic-image" crossorigin="anonymous" src="${escapeHtml(data.image)}" alt="" loading="lazy"></a>` : ''}
       <a class="generic-title" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(data.title)}</a><span class="generic-domain">${escapeHtml(data.domain)}</span>`;
   }
   function hydrateRichLinks() {

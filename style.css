@@ -156,7 +156,8 @@ a:hover { text-decoration: underline; }
 .rating-button:hover, .rating-button.is-selected { color: var(--foreground); opacity: 1; }
 .rating-button:disabled { cursor: default; opacity: .32; }
 .rating-count { min-width: 7px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 10px; }
-.delete-button { border: 0; padding: 2px 0; background: transparent; color: var(--tertiary); font-size: 11px; }
+.edit-button, .delete-button { border: 0; padding: 2px 0; background: transparent; color: var(--tertiary); font-size: 11px; }
+.edit-button:hover { color: var(--foreground); }
 .delete-button:hover { color: var(--danger); }
 .empty-state { grid-column: 1 / -1; display: grid; place-items: center; min-height: 100%; margin: 0; padding: 32px; color: var(--secondary); font-size: 13px; }
 
@@ -355,10 +356,10 @@ a:hover { text-decoration: underline; }
 .rating-button:hover .rating-icon, .rating-button.is-selected .rating-icon { transform: translateY(-1px) scale(1.07); }
 .double-hand { display: inline-flex; align-items: center; gap: 1px; }
 .double-hand .rating-icon { width: 11px; }
-.menu-button, .solid-button, .delete-button, .post-icon-button, .rating-button, .day-chip {
+.menu-button, .solid-button, .edit-button, .delete-button, .post-icon-button, .rating-button, .day-chip {
   transition: color .18s ease, opacity .18s ease, transform .22s cubic-bezier(.2,.9,.35,1.2), background-color .18s ease, border-color .18s ease;
 }
-.menu-button:active, .solid-button:active, .delete-button:active, .rating-button:active { transform: scale(.95); }
+.menu-button:active, .solid-button:active, .edit-button:active, .delete-button:active, .rating-button:active { transform: scale(.95); }
 .solid-button { box-shadow: 0 1px 0 rgb(0 0 0 / 12%); }
 .solid-button:hover { opacity: 1; filter: brightness(.93); }
 :root[data-theme="dark"] .solid-button:hover { filter: brightness(1.12); }
@@ -606,7 +607,7 @@ a:hover { text-decoration: underline; }
 .post-topline .post-meta { flex:1 1 auto; min-width:0; }
 .post-actions-top { flex:0 0 auto; margin-left:auto; align-self:flex-start; gap:7px; }
 .post-actions-top .post-icon-button { width:25px; height:25px; }
-.post-actions-top .delete-button { padding:3px 2px; font-size:10px; }
+.post-actions-top .edit-button, .post-actions-top .delete-button { padding:3px 2px; font-size:10px; }
 .post-bottom { margin-top:8px; padding-top:6px; }
 .filter-menu-wrap { position:relative; display:inline-flex; align-items:center; }
 .filter-menu-button { padding:5px 0; white-space:nowrap; }
@@ -826,6 +827,7 @@ a:hover { text-decoration: underline; }
 }
 
 /* Delete must use the same contrast-aware foreground as the rest of a tinted tile. */
+.feed > .post[data-rich-color-sampled="true"] .edit-button,
 .feed > .post[data-rich-color-sampled="true"] .delete-button {
   color: var(--rich-card-foreground, var(--foreground)) !important;
   opacity: .92;
@@ -837,3 +839,117 @@ a:hover { text-decoration: underline; }
 }
 
 
+
+
+
+
+/* Keep the thumbnail's lower edge attached to the image, never across its title. */
+.generic-thumbnail-link,
+.youtube-image-link {
+  position: relative;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  margin: 0 0 10px;
+  overflow: hidden;
+  line-height: 0;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--rich-card-foreground, var(--foreground)) 18%, transparent);
+}
+.generic-thumbnail-link .generic-image,
+.youtube-image-link .youtube-image {
+  position: relative;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  vertical-align: bottom;
+}
+.generic-title,
+.youtube-title,
+.generic-domain {
+  position: relative;
+  z-index: 1;
+}
+.generic-preview .generic-title,
+.youtube-preview .youtube-title {
+  margin-top: 0;
+  padding-top: 1px;
+  line-height: 1.45;
+}
+
+/* Inline post editor. */
+.post-edit-form {
+  display: grid;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 14px;
+}
+.post-edit-input {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  max-height: 320px;
+  resize: vertical;
+  padding: 11px 12px;
+  border: 1px solid color-mix(in srgb, var(--rich-card-foreground, var(--separator)) 24%, transparent);
+  border-radius: 9px;
+  outline: none;
+  background: color-mix(in srgb, var(--background) 32%, transparent);
+  color: var(--rich-card-foreground, var(--foreground));
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.post-edit-input:focus { border-color: var(--accent, var(--foreground)); }
+.post-edit-actions { display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
+.post-edit-cancel { font-size: 11px; }
+.post-edit-save { min-height: 30px; padding: 5px 13px; font-size: 11px; }
+.post-edit-error { margin: 0; color: var(--danger); font-size: 11px; }
+.post-edit-error[hidden] { display: none; }
+.edit-button:disabled, .delete-button:disabled, .post-edit-save:disabled { opacity: .55; cursor: wait; }
+
+/* Final rich-link thumbnail treatment: round all four image corners and keep
+   the frame entirely inside the thumbnail, never over the title below it. */
+.generic-preview .generic-thumbnail-link,
+.youtube-preview .youtube-image-link {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0 0 10px;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden !important;
+  line-height: 0;
+  border: 1px solid color-mix(in srgb, var(--rich-card-foreground, var(--foreground)) 20%, transparent) !important;
+  border-radius: 10px !important;
+  isolation: isolate;
+}
+.generic-preview .generic-thumbnail-link .generic-image,
+.youtube-preview .youtube-image-link .youtube-image {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  margin: 0;
+  border: 0 !important;
+  border-radius: 9px !important;
+  vertical-align: top;
+  object-fit: cover;
+}
+.generic-preview > .generic-title,
+.youtube-preview > .youtube-title {
+  position: static !important;
+  display: block;
+  z-index: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  line-height: 1.45;
+}
+.generic-preview > .generic-domain {
+  position: static !important;
+  display: block;
+  margin-top: 3px;
+}
